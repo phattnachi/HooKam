@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>HooKam — แปลคำเมืองเหนือ</title>
+  <link rel="icon" type="image/jpeg" href="/static/assets/logo.jpg" />
+  <link rel="apple-touch-icon" href="/static/assets/logo.jpg" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="HooKam" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Google Sans"', '"Noto Sans Thai"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            lanna: {
+              50: '#f3f8f4',
+              100: '#e2efe5',
+              600: '#256b38',
+              700: '#1b5e20',
+              800: '#154719',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <script>
+    if (localStorage.getItem('hookam_theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
+  <style>
+    textarea:focus,
+    select:focus {
+      outline: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased bg-[#fafbf9] text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 selection:bg-lanna-700 selection:text-white transition-colors duration-200">
+  <!-- Ultra-Clean Minimal Header -->
+  <header class="bg-white/85 dark:bg-zinc-900/85 backdrop-blur-md border-b border-zinc-200/80 dark:border-zinc-800 sticky top-0 z-20 transition-colors">
+    <div id="headerInner" class="max-w-5xl mx-auto px-4 sm:px-5 h-14 sm:h-16 flex items-center justify-between transition-all">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-[22%] overflow-hidden shadow-sm shrink-0">
+          <img src="/static/assets/logo.jpg" alt="HooKam Logo" class="w-full h-full object-cover scale-105" />
+        </div>
+        <span class="text-lg sm:text-xl font-semibold tracking-tight text-lanna-700 dark:text-emerald-400">HooKam</span>
+        <span class="text-xs sm:text-sm text-zinc-400 dark:text-zinc-500">คำเมือง ⇄ ไทยกลาง</span>
+      </div>
+
+      <!-- Right Controls: Light/Dark Mode Toggle + Hamburger Menu -->
+      <div class="flex items-center gap-1">
+        <button
+          id="btnThemeToggle"
+          type="button"
+          title="สลับโหมดสว่าง / โหมดมืด"
+          class="w-9 h-9 rounded-lg flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:bg-lanna-50 dark:hover:bg-zinc-800 hover:text-lanna-700 dark:hover:text-emerald-400 transition"
+        >
+          <svg class="w-[18px] h-[18px] dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <svg class="w-[18px] h-[18px] hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5" />
+            <line x1="12" y1="1" x2="12" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="23" />
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+            <line x1="1" y1="12" x2="3" y2="12" />
+            <line x1="21" y1="12" x2="23" y2="12" />
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+          </svg>
+        </button>
+
+        <button
+          id="btnOpenMenu"
+          type="button"
+          title="เมนู"
+          class="w-9 h-9 rounded-lg flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:bg-lanna-50 dark:hover:bg-zinc-800 hover:text-lanna-700 dark:hover:text-emerald-400 transition"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace (expands to 2-column with Right Dictionary Panel when open) -->
+  <main id="mainLayout" class="max-w-5xl w-full mx-auto px-3.5 sm:px-5 py-4 sm:py-7 flex-1 transition-all">
+    <div id="workspaceGrid" class="grid grid-cols-1 gap-4 sm:gap-6 items-start">
+      <!-- Left Column: Translator + Alternatives + Bottom Circular Buttons -->
+      <div class="space-y-4 sm:space-y-6 min-w-0">
+        <!-- Unified Clean Translator Card -->
+        <section class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/90 dark:border-zinc-800 overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors">
+          <!-- Direction & Province Bar -->
+          <div class="px-3.5 sm:px-5 h-12 sm:h-14 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-2 text-sm sm:text-base">
+            <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+              <span id="sourceLangBadge" class="font-medium text-lanna-700 dark:text-emerald-400 whitespace-nowrap">คำเมือง</span>
+              <div id="provinceWrapLeft" class="shrink-0">
+                <div id="provinceSelectBox" class="relative inline-flex items-center">
+                  <select
+                    id="provinceSelect"
+                    aria-label="เลือกจังหวัด"
+                    class="text-xs sm:text-sm bg-lanna-50 dark:bg-emerald-950/60 text-lanna-800 dark:text-emerald-300 font-medium pl-2.5 sm:pl-3 pr-6 sm:pr-7 py-1 sm:py-1.5 rounded-full border border-lanna-100 dark:border-emerald-900/80 hover:border-lanna-600/40 dark:hover:border-emerald-700 cursor-pointer transition appearance-none"
+                  ></select>
+                  <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-lanna-800 dark:text-emerald-300 pointer-events-none absolute right-2 sm:right-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <button
+              id="btnSwapLang"
+              type="button"
+              title="สลับภาษา"
+              class="w-8 h-8 sm:w-9 sm:h-9 rounded-full hover:bg-lanna-50 dark:hover:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-lanna-700 dark:hover:text-emerald-400 flex items-center justify-center text-base shrink-0 transition active:scale-95"
+            >
+              ⇄
+            </button>
+
+            <div class="flex items-center justify-end gap-1.5 sm:gap-2.5 min-w-0">
+              <div id="provinceWrapRight" class="shrink-0"></div>
+              <span id="targetLangBadge" class="font-medium text-zinc-500 dark:text-zinc-400 whitespace-nowrap">ไทยกลาง</span>
+            </div>
+          </div>
+
+          <!-- Split Input / Output -->
+          <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-zinc-100 dark:divide-zinc-800">
+            <!-- Input -->
+            <div class="p-4 sm:p-6 flex flex-col justify-between min-h-[155px] sm:min-h-[230px] relative">
+              <div class="flex items-start gap-2 flex-1">
+                <textarea
+                  id="inputText"
+                  rows="3"
+                  maxlength="1000"
+                  placeholder="พิมพ์ข้อความคำเมือง..."
+                  class="w-full text-lg sm:text-2xl text-zinc-900 dark:text-zinc-100 placeholder-zinc-300 dark:placeholder-zinc-600 resize-none bg-transparent leading-relaxed flex-1"
+                ></textarea>
+                <button
+                  id="btnClearTop"
+                  type="button"
+                  title="ล้างข้อความ"
+                  class="hidden w-8 h-8 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center text-base shrink-0 transition"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <!-- Live Autocomplete Suggestions (Google Translate style) -->
+              <div
+                id="suggestDropdown"
+                class="hidden mt-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 divide-y divide-zinc-100 dark:divide-zinc-800 overflow-hidden shadow-sm"
+              ></div>
+
+              <div class="pt-3 flex items-center justify-between gap-2 text-sm text-zinc-400 dark:text-zinc-500">
+                <div class="flex items-center gap-2">
+                  <button
+                    id="btnMic"
+                    type="button"
+                    title="พูดเพื่อพิมพ์ข้อความ (Web Speech API)"
+                    class="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:bg-lanna-50 dark:hover:bg-zinc-800 hover:text-lanna-700 dark:hover:text-emerald-400 transition"
+                  >
+                    <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                      <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                      <line x1="12" y1="19" x2="12" y2="23" />
+                      <line x1="8" y1="23" x2="16" y2="23" />
+                    </svg>
+                  </button>
+                  <button id="btnSample" type="button" class="text-lanna-700 dark:text-emerald-400 hover:text-lanna-800 dark:hover:text-emerald-300 transition">ตัวอย่าง</button>
+                  <button id="btnClear" type="button" class="hover:text-zinc-900 dark:hover:text-zinc-200 transition">ล้าง</button>
+                  <span id="liveStatus" class="hidden sm:inline text-xs"></span>
+                </div>
+
+                <div class="flex items-center gap-2.5">
+                  <div class="relative inline-flex items-center">
+                    <select
+                      id="modeSelect"
+                      aria-label="เลือกโหมดการแปล"
+                      class="text-xs sm:text-sm bg-lanna-50 dark:bg-emerald-950/60 text-lanna-800 dark:text-emerald-300 font-medium pl-2.5 sm:pl-3 pr-6 sm:pr-7 py-1 sm:py-1.5 rounded-full border border-lanna-100 dark:border-emerald-900/80 hover:border-lanna-600/40 dark:hover:border-emerald-700 cursor-pointer transition appearance-none"
+                    >
+                      <option value="ai">Gemini AI</option>
+                      <option value="dict">พจนานุกรม</option>
+                    </select>
+                    <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-lanna-800 dark:text-emerald-300 pointer-events-none absolute right-2 sm:right-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="6 9 12 15 18 9" />
+                    </svg>
+                  </div>
+                  <span id="charCount" class="tabular-nums text-xs sm:text-sm">0</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Output + Quick Meaning Chips + Additional Translations -->
+            <div class="flex flex-col bg-lanna-50/35 dark:bg-zinc-950/40">
+              <div class="p-4 sm:p-6 flex flex-col justify-between min-h-[145px] sm:min-h-[230px] flex-1">
+                <div class="space-y-2.5">
+                  <!-- Full-width output text (never squeezed on mobile) -->
+                  <div id="outputText" class="text-lg sm:text-2xl text-zinc-900 dark:text-zinc-100 leading-relaxed whitespace-pre-wrap">
+                    <span class="text-zinc-300 dark:text-zinc-600 font-light">คำแปลจะแสดงที่นี่</span>
+                  </div>
+
+                  <!-- Google Translate-style Quick Meaning Chips -->
+                  <div id="quickChipsRow" class="hidden flex flex-wrap items-center gap-1.5 pt-1 text-xs"></div>
+
+                  <div id="baselineBox" class="hidden text-sm text-zinc-500 dark:text-zinc-400 border-l-2 border-lanna-600/30 dark:border-emerald-700/60 pl-3">
+                    <span class="text-zinc-400 dark:text-zinc-500">ตรงตัว:</span>
+                    <span id="baselineText" class="ml-1"></span>
+                  </div>
+
+                  <p id="aiNotice" class="hidden text-xs text-zinc-400 dark:text-zinc-500"></p>
+                </div>
+
+                <!-- Output Bottom Action Bar (Symmetrical with Input Bar) -->
+                <div class="pt-3 flex items-center justify-between gap-2 text-xs text-zinc-400 dark:text-zinc-500">
+                  <div class="flex items-center gap-2 min-w-0 truncate">
+                    <span id="modeBadge" class="truncate"></span>
+                    <span id="metaStats" class="hidden sm:inline"></span>
+                    <button id="btnOpenDictPanel" type="button" class="hidden text-lanna-700 dark:text-emerald-400 hover:underline font-medium shrink-0">
+                      พจนานุกรม
+                    </button>
+                  </div>
+
+                  <div class="flex items-center gap-0.5 shrink-0">
+                    <button
+                      id="btnSpeakOutput"
+                      type="button"
+                      disabled
+                      title="ฟังเสียงคำแปล"
+                      class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center text-zinc-400 dark:text-zinc-500 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white dark:hover:bg-zinc-800 hover:text-lanna-700 dark:hover:text-emerald-400 transition"
+                    >
+                      <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                      </svg>
+                    </button>
+                    <button
+                      id="btnStarSentence"
+                      type="button"
+                      disabled
+                      title="ติดดาวประโยคนี้"
+                      class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center text-lg text-zinc-300 dark:text-zinc-600 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white dark:hover:bg-zinc-800 hover:text-amber-500 transition"
+                    >
+                      <span id="starSentenceIcon">☆</span>
+                    </button>
+                    <button
+                      id="btnCopy"
+                      type="button"
+                      title="คัดลอกคำแปล"
+                      class="px-2.5 h-8 sm:h-9 rounded-lg text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 hover:bg-white dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition"
+                    >
+                      คัดลอก
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Google Translate-style "คำแปลเพิ่มเติม" -->
+              <div id="alternativesBox" class="hidden border-t border-zinc-200/70 dark:border-zinc-800 px-4 sm:px-6 py-3.5 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-medium text-zinc-700 dark:text-zinc-300">คำแปลเพิ่มเติม</span>
+                  <button id="btnExpandAlt" type="button" class="hidden text-xs text-lanna-700 dark:text-emerald-400 hover:underline">
+                    ขยายทั้งหมด
+                  </button>
+                </div>
+                <div id="alternativesList" class="divide-y divide-zinc-200/60 dark:divide-zinc-800/80"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bottom Centered Circular Buttons: History, Conversation & Starred -->
+        <section class="pt-1 pb-2 flex items-center justify-center gap-9 sm:gap-12">
+          <button id="btnOpenHistory" type="button" class="group flex flex-col items-center gap-1.5 focus:outline-none">
+            <div class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 group-hover:border-lanna-600/50 dark:group-hover:border-emerald-700 group-hover:bg-lanna-50/60 dark:group-hover:bg-emerald-950/40 flex items-center justify-center text-zinc-600 dark:text-zinc-400 group-hover:text-lanna-700 dark:group-hover:text-emerald-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+              <span id="historyCountBadge" class="hidden absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-200 text-xs font-medium flex items-center justify-center">0</span>
+            </div>
+            <span class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 group-hover:text-lanna-700 dark:group-hover:text-emerald-400 transition">ประวัติ</span>
+          </button>
+
+          <button id="btnOpenConversation" type="button" class="group flex flex-col items-center gap-1.5 focus:outline-none">
+            <div class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-lanna-700 dark:bg-emerald-600 text-white group-hover:bg-lanna-800 dark:group-hover:bg-emerald-500 flex items-center justify-center shadow-sm transition active:scale-95">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+            </div>
+            <span class="text-xs sm:text-sm font-medium text-lanna-700 dark:text-emerald-400 transition">สนทนา</span>
+          </button>
+
+          <button id="btnOpenStarred" type="button" class="group flex flex-col items-center gap-1.5 focus:outline-none">
+            <div class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 group-hover:border-lanna-600/50 dark:group-hover:border-emerald-700 group-hover:bg-lanna-50/60 dark:group-hover:bg-emerald-950/40 flex items-center justify-center text-zinc-600 dark:text-zinc-400 group-hover:text-lanna-700 dark:group-hover:text-emerald-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+              <span id="starredCountBadge" class="hidden absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-lanna-700 dark:bg-emerald-600 text-white text-xs font-medium flex items-center justify-center">0</span>
+            </div>
+            <span class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 group-hover:text-lanna-700 dark:group-hover:text-emerald-400 transition">ติดดาว</span>
+          </button>
+        </section>
+      </div>
+
+      <!-- Right Side Dictionary Panel (Google Translate style: คำนิยาม • ตัวอย่าง • การแปล) -->
+      <aside id="dictSidePanel" class="hidden bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/90 dark:border-zinc-800 overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+        <!-- Panel Tabs -->
+        <div class="px-4 h-14 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1 text-sm">
+            <button type="button" data-dict-tab="definitions" class="dict-tab px-3 py-1.5 rounded-lg font-medium text-lanna-700 dark:text-emerald-400 bg-lanna-50 dark:bg-emerald-950/60 transition">
+              คำนิยาม
+            </button>
+            <button type="button" data-dict-tab="examples" class="dict-tab px-3 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition">
+              ตัวอย่าง
+            </button>
+            <button type="button" data-dict-tab="translations" class="dict-tab px-3 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition">
+              การแปล
+            </button>
+          </div>
+          <button
+            id="btnCloseDictPanel"
+            type="button"
+            title="ซ่อนพจนานุกรม"
+            class="w-8 h-8 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center transition"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Panel Content -->
+        <div id="dictPanelContent" class="p-5 max-h-[620px] overflow-y-auto space-y-5 text-sm"></div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Slide-Over Drawer (History / Starred / Menu) -->
+  <div id="drawerBackdrop" class="hidden fixed inset-0 z-30 bg-zinc-950/25 dark:bg-black/50 backdrop-blur-[1px] transition-opacity"></div>
+  <aside
+    id="drawerPanel"
+    class="fixed top-0 right-0 z-40 h-full w-full max-w-md bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 shadow-xl transform translate-x-full transition-transform duration-200 ease-out flex flex-col"
+  >
+    <div class="px-5 h-16 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2">
+        <h2 id="drawerTitle" class="text-base font-semibold text-zinc-900 dark:text-zinc-100">เมนู</h2>
+        <span id="drawerCount" class="text-sm text-zinc-400 dark:text-zinc-500"></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnClearDrawer" type="button" class="hidden text-sm text-zinc-400 hover:text-red-500 transition px-2 py-1">
+          ล้างทั้งหมด
+        </button>
+        <button
+          id="btnCloseDrawer"
+          type="button"
+          title="ปิด"
+          class="w-9 h-9 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center transition"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <div id="drawerEmpty" class="hidden flex-1 flex flex-col items-center justify-center p-8 text-center space-y-2">
+      <p id="drawerEmptyIcon" class="text-3xl text-zinc-200 dark:text-zinc-700">☆</p>
+      <p id="drawerEmptyTitle" class="text-base text-zinc-500 dark:text-zinc-400">ยังไม่มีรายการ</p>
+      <p id="drawerEmptyDesc" class="text-sm text-zinc-400 dark:text-zinc-500"></p>
+    </div>
+
+    <div id="drawerList" class="flex-1 overflow-y-auto divide-y divide-zinc-100 dark:divide-zinc-800"></div>
+  </aside>
+
+  <!-- Apple Translate-style Full-Screen Conversation Mode -->
+  <div id="convModal" class="hidden fixed inset-0 h-[100dvh] z-50 bg-[#fafbf9] dark:bg-zinc-950 flex flex-col">
+    <!-- Top Bar -->
+    <header class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border-b border-zinc-200/80 dark:border-zinc-800 px-4 sm:px-6 h-16 flex items-center justify-between gap-2 shrink-0">
+      <button
+        id="btnCloseConv"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+      >
+        <span>✕</span>
+        <span class="hidden sm:inline">ปิด</span>
+      </button>
+
+      <!-- iPhone Translate View Switcher: Side by Side vs Face to Face -->
+      <div class="inline-flex items-center rounded-xl bg-zinc-100 dark:bg-zinc-800 p-1 text-xs sm:text-sm font-medium">
+        <button id="btnConvSideBySide" type="button" class="px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-900 text-lanna-700 dark:text-emerald-400 shadow-sm transition">
+          เคียงข้าง
+        </button>
+        <button id="btnConvFaceToFace" type="button" class="px-3 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition">
+          หันหน้าเข้าหากัน
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnConvAutoSpeak" type="button" title="อ่านเสียงคำแปลอัตโนมัติ" class="px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-lanna-50 dark:bg-emerald-950/60 text-lanna-700 dark:text-emerald-400 transition">
+          🔊 อัตโนมัติ
+        </button>
+        <button id="btnConvClear" type="button" class="px-2.5 py-1.5 rounded-xl text-xs sm:text-sm text-zinc-400 hover:text-red-500 transition">
+          ล้าง
+        </button>
+      </div>
+    </header>
+
+    <!-- View 1: Side by Side (Chat Bubbles) -->
+    <div id="convSideBySideView" class="flex-1 flex flex-col max-w-3xl w-full mx-auto min-h-0">
+      <div id="convMessages" class="flex-1 overflow-y-auto px-4 sm:px-6 py-6 space-y-4">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- View 2: Face to Face (iPhone Split Screen — Top Half Rotated 180deg!) -->
+    <div id="convFaceToFaceView" class="hidden flex-1 flex flex-col min-h-0 divide-y-2 divide-zinc-200 dark:divide-zinc-800">
+      <!-- Top Half (Rotated 180° for the other person across the table — Kam Mueang) -->
+      <div class="flex-1 rotate-180 flex flex-col justify-between p-6 bg-lanna-50/40 dark:bg-zinc-900/60 overflow-y-auto">
+        <div class="flex items-center justify-between text-xs text-lanna-700 dark:text-emerald-400 font-medium">
+          <span>คำเมืองเหนือ (<span id="f2fProvLabel">ทั่วไป</span>)</span>
+          <button id="btnF2fMicKm" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-lanna-700 dark:bg-emerald-600 text-white text-sm font-medium active:scale-95 transition">
+            🎤 พูดคำเมือง
+          </button>
+        </div>
+        <div id="f2fTopContent" class="my-auto py-4 text-center space-y-2">
+          <p class="text-xl sm:text-2xl text-zinc-400 dark:text-zinc-500 font-light">กดปุ่มไมค์เพื่อเริ่มสนทนา</p>
+        </div>
+        <div class="h-4"></div>
+      </div>
+
+      <!-- Bottom Half (Normal orientation for you — Central Thai) -->
+      <div class="flex-1 flex flex-col justify-between p-6 bg-white dark:bg-zinc-950 overflow-y-auto">
+        <div class="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400 font-medium">
+          <span>ภาษาไทยกลาง</span>
+          <button id="btnF2fMicTh" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-sm font-medium active:scale-95 transition">
+            🎤 พูดไทยกลาง
+          </button>
+        </div>
+        <div id="f2fBottomContent" class="my-auto py-4 text-center space-y-2">
+          <p class="text-xl sm:text-2xl text-zinc-400 dark:text-zinc-500 font-light">กดปุ่มไมค์เพื่อเริ่มสนทนา</p>
+        </div>
+        <div class="h-4"></div>
+      </div>
+    </div>
+
+    <!-- Bottom Dual-Speaker Bar (for Side-by-Side mode: Mic + Quick Type) -->
+    <div id="convBottomBar" class="bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border-t border-zinc-200/80 dark:border-zinc-800 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] shrink-0">
+      <div class="max-w-3xl mx-auto space-y-3">
+        <!-- Quick Type Row -->
+        <form id="convTypeForm" class="flex items-center gap-2">
+          <select id="convTypeSide" class="text-sm bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 font-medium px-3 py-2.5 rounded-xl border border-transparent focus:border-lanna-600 transition">
+            <option value="km">คำเมือง</option>
+            <option value="th">ไทยกลาง</option>
+          </select>
+          <input
+            id="convTypeInput"
+            type="text"
+            placeholder="หรือพิมพ์ข้อความสนทนาที่นี่แล้วกด Enter..."
+            class="flex-1 px-4 py-2.5 rounded-xl text-base bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-lanna-600 dark:focus:border-emerald-500 transition"
+          />
+          <button type="submit" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-lanna-700 hover:bg-lanna-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white transition">
+            ส่ง
+          </button>
+        </form>
+
+        <!-- Dual Big iPhone-style Mic Buttons -->
+        <div class="grid grid-cols-2 gap-3">
+          <button
+            id="btnConvMicKm"
+            type="button"
+            class="flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-2xl bg-lanna-700 hover:bg-lanna-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white font-medium text-base shadow-sm active:scale-[0.98] transition"
+          >
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" y1="19" x2="12" y2="23" />
+            </svg>
+            <span id="convMicKmLabel">พูดคำเมือง</span>
+          </button>
+
+          <button
+            id="btnConvMicTh"
+            type="button"
+            class="flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-2xl bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 font-medium text-base shadow-sm active:scale-[0.98] transition"
+          >
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" y1="19" x2="12" y2="23" />
+            </svg>
+            <span id="convMicThLabel">พูดไทยกลาง</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subtle Footer (extra bottom safe padding for iOS Safari floating bar) -->
+  <footer class="max-w-5xl w-full mx-auto px-5 pt-4 pb-[max(5.5rem,calc(env(safe-area-inset-bottom)+4rem))] sm:py-6 text-center text-xs text-zinc-400 dark:text-zinc-500">
+    <span id="statusText">HooKam • PyThaiNLP + SQLite + Gemini</span>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
